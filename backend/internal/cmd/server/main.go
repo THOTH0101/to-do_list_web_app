@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/config"
+	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database"
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/httpserver"
 )
 
@@ -24,6 +25,14 @@ func run(ctx context.Context) error {
 	apiConfig, err := config.Load(workingDirectory)
 	if err != nil {
 		return fmt.Errorf("load configuration: %w", err)
+	}
+	databaseConnection, err := database.Open(ctx, apiConfig.DatabasePath)
+	if err != nil {
+		return err
+	}
+	defer databaseConnection.Close()
+	if err := database.Migrate(ctx, databaseConnection); err != nil {
+		return err
 	}
 	api, err := httpserver.New()
 	if err != nil {
