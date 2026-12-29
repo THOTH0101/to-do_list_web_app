@@ -34,7 +34,7 @@ func run(ctx context.Context) error {
 	if err := database.Migrate(ctx, databaseConnection); err != nil {
 		return err
 	}
-	api, err := httpserver.New()
+	api, err := httpserver.New(databaseConnection)
 	if err != nil {
 		return err
 	}

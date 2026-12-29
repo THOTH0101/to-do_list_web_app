@@ -12,11 +12,12 @@ import (
 	"path/filepath"
 
 	"github.com/pressly/goose/v3"
+	_ "modernc.org/sqlite"
 )
 
 const maxOpenConnections = 4
 
-//go:embed migrations/*.sql
+//go:embed schema/*.sql
 var embeddedMigrations embed.FS
 
 func Open(ctx context.Context, databasePath string) (*sql.DB, error) {
@@ -49,7 +50,7 @@ func Open(ctx context.Context, databasePath string) (*sql.DB, error) {
 }
 
 func Migrate(ctx context.Context, database *sql.DB) error {
-	migrationFiles, err := fs.Sub(embeddedMigrations, "migrations")
+	migrationFiles, err := fs.Sub(embeddedMigrations, "schema")
 	if err != nil {
 		return fmt.Errorf("load embedded migrations: %w", err)
 	}
