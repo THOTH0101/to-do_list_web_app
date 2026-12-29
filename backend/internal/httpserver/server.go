@@ -2,6 +2,7 @@
 package httpserver
 
 import (
+	"database/sql"
 	"net/http"
 )
 
@@ -16,7 +17,7 @@ type API struct {
 	Handler http.Handler
 }
 
-func New() (API, error) {
+func New(database sql.DB) (API, error) {
 	server := http.NewServeMux()
 	server.HandleFunc("GET /api/health", func(responseWriter http.ResponseWriter, _ *http.Request) {
 		RespondWithJSON(responseWriter, http.StatusOK, map[string]any{"ok": true, "api": "to-do"})

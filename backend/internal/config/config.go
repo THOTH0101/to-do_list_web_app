@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	defaultDatabaseFilename = ""
+	defaultDatabaseFilename = "todo.sqlite"
 	defaultPort             = "3030"
 )
 
