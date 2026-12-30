@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/session"
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
@@ -24,17 +25,23 @@ type User struct {
 	Username  string    `json:"username"`
 }
 
+type Session struct {
+	ExpiresAt time.Time `json:"expires_at"`
+	Token     string    `json:"token"`
+}
+
 type API struct {
 	Handler http.Handler
 }
 
 type Handler struct {
 	queries *dbgen.Queries
+	session *session.Store
 }
 
 func New(database *sql.DB) (API, error) {
 	server := http.NewServeMux()
-	apiHandler := Handler{dbgen.New(database)}
+	apiHandler := Handler{dbgen.New(database), session.NewStore(database)}
 	// server health api endpoint
 	server.HandleFunc("GET /api/health", func(responseWriter http.ResponseWriter, _ *http.Request) {
 		RespondWithJSON(responseWriter, http.StatusOK, map[string]any{"ok": true, "api": "to-do"})

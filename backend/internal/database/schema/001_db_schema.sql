@@ -8,6 +8,15 @@ CREATE TABLE users (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL,
+    revoked_at TEXT,
+    last_authenticated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE todos (
     id INTEGER PRIMARY KEY,
     description TEXT NOT NULL,
@@ -18,4 +27,5 @@ CREATE TABLE todos (
 
 -- +goose Down
 DROP TABLE users;
+DROP TABLE sessions;
 DROP TABLE todos;
