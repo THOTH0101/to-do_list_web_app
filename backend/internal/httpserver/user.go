@@ -1,0 +1,84 @@
+package httpserver
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+
+	"github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/password"
+	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
+)
+
+func (handler *Handler) login(responseWriter http.ResponseWriter, request *http.Request) {
+	type parameters struct {
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	params := parameters{}
+	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
+		log.Printf("error decoding params: %v", err)
+		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
+		return
+	}
+	dbUser, err := handler.queries.GetUserByUsernameOrEmail(request.Context(), dbgen.GetUserByUsernameOrEmailParams{
+		Email:    params.Username,
+		Username: params.Username,
+	})
+	if err != nil {
+		log.Printf("error getting user: %v", err)
+		RespondWithError(responseWriter, http.StatusUnauthorized, "incorrect username or password")
+		return
+	}
+	if !password.Verify(params.Password, dbUser.PasswordHash) {
+		log.Printf("error verifying password: %v", err)
+		RespondWithError(responseWriter, http.StatusUnauthorized, "incorrect username or password")
+		return
+	}
+	session, err := handler.session.CreateSession(request.Context(), dbUser.ID)
+	if err != nil {
+		log.Printf("error creating session: %v", err)
+		RespondWithError(responseWriter, http.StatusInternalServerError, "couldn't login user")
+		return
+	}
+	RespondWithJSON(responseWriter, http.StatusOK, Session{
+		Token:     session.Token,
+		ExpiresAt: session.ExpiresAt,
+	})
+}
+
+func (handler *Handler) createUser(responseWriter http.ResponseWriter, request *http.Request) {
+	type parameters struct {
+		Email    string `json:"email"`
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	params := parameters{}
+	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
+		log.Printf("error decoding params: %v", err)
+		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
+		return
+	}
+	hashPassword, err := password.Hash(params.Password)
+	if err != nil {
+		log.Printf("error hashing password: %v", err)
+		RespondWithError(responseWriter, http.StatusInternalServerError, "couldn't create user")
+		return
+	}
+	dbUser, err := handler.queries.CreateUser(request.Context(), dbgen.CreateUserParams{
+		Email:        params.Email,
+		Username:     params.Username,
+		PasswordHash: hashPassword,
+	})
+	if err != nil {
+		log.Printf("error creating user: %v", err)
+		RespondWithError(responseWriter, http.StatusInternalServerError, "couldn't create user")
+		return
+	}
+	RespondWithJSON(responseWriter, http.StatusCreated, User{
+		ID:        dbUser.ID,
+		CreatedAt: dbUser.CreatedAt,
+		UpdatedAt: dbUser.UpdatedAt,
+		Email:     dbUser.Email,
+		Username:  dbUser.Username,
+	})
+}

@@ -8,6 +8,15 @@ import (
 	"time"
 )
 
+type Session struct {
+	TokenHash           string  `json:"token_hash"`
+	UserID              int64   `json:"user_id"`
+	ExpiresAt           string  `json:"expires_at"`
+	RevokedAt           *string `json:"revoked_at"`
+	LastAuthenticatedAt string  `json:"last_authenticated_at"`
+	CreatedAt           string  `json:"created_at"`
+}
+
 type Todo struct {
 	ID          int64     `json:"id"`
 	Description string    `json:"description"`
@@ -19,7 +28,7 @@ type Todo struct {
 type User struct {
 	ID           int64     `json:"id"`
 	Email        string    `json:"email"`
-	DisplayName  string    `json:"display_name"`
+	Username     string    `json:"username"`
 	PasswordHash string    `json:"password_hash"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
