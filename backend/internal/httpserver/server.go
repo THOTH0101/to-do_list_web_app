@@ -4,6 +4,9 @@ package httpserver
 import (
 	"database/sql"
 	"net/http"
+	"time"
+
+	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
 func NewServer(address string, handler http.Handler) *http.Server {
@@ -13,14 +16,31 @@ func NewServer(address string, handler http.Handler) *http.Server {
 	}
 }
 
+type User struct {
+	ID        int64     `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	Email     string    `json:"email"`
+	Username  string    `json:"username"`
+}
+
 type API struct {
 	Handler http.Handler
 }
 
+type Handler struct {
+	queries *dbgen.Queries
+}
+
 func New(database *sql.DB) (API, error) {
 	server := http.NewServeMux()
+	apiHandler := Handler{dbgen.New(database)}
+	// server health api endpoint
 	server.HandleFunc("GET /api/health", func(responseWriter http.ResponseWriter, _ *http.Request) {
 		RespondWithJSON(responseWriter, http.StatusOK, map[string]any{"ok": true, "api": "to-do"})
 	})
+	// user api endpoint
+	server.HandleFunc("POST /api/users", apiHandler.createUser)
+	server.HandleFunc("POST /api/login", apiHandler.login)
 	return API{Handler: server}, nil
 }

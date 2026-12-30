@@ -19,7 +19,7 @@ type Todo struct {
 type User struct {
 	ID           int64     `json:"id"`
 	Email        string    `json:"email"`
-	DisplayName  string    `json:"display_name"`
+	Username     string    `json:"username"`
 	PasswordHash string    `json:"password_hash"`
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`

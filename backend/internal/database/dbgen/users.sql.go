@@ -10,25 +10,25 @@ import (
 )
 
 const createUser = `-- name: CreateUser :one
-INSERT INTO users (email, display_name, password_hash)
+INSERT INTO users (email, username, password_hash)
 VALUES (?, ?, ?)
 ON CONFLICT(email) DO NOTHING
-RETURNING id, email, display_name, password_hash, created_at, updated_at
+RETURNING id, email, username, password_hash, created_at, updated_at
 `
 
 type CreateUserParams struct {
 	Email        string `json:"email"`
-	DisplayName  string `json:"display_name"`
+	Username     string `json:"username"`
 	PasswordHash string `json:"password_hash"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
-	row := q.db.QueryRowContext(ctx, createUser, arg.Email, arg.DisplayName, arg.PasswordHash)
+	row := q.db.QueryRowContext(ctx, createUser, arg.Email, arg.Username, arg.PasswordHash)
 	var i User
 	err := row.Scan(
 		&i.ID,
 		&i.Email,
-		&i.DisplayName,
+		&i.Username,
 		&i.PasswordHash,
 		&i.CreatedAt,
 		&i.UpdatedAt,
