@@ -10,7 +10,39 @@ import (
 
 func (handler *Handler) getTodoLists(responseWriter http.ResponseWriter, request *http.Request) {}
 
-func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, request *http.Request) {}
+func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, request *http.Request) {
+	type parameters struct {
+		Token      string `json:"token"`
+		TodoListID int64  `json:"todo_list_id"`
+	}
+	params := parameters{}
+	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
+		log.Printf("error decoding params: %v", err)
+		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
+		return
+	}
+	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	if err != nil {
+		log.Printf("error getting user session: %v", err)
+		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
+		return
+	}
+	if !found {
+		log.Println("user session is not found")
+		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
+		return
+	}
+	todoListID, err := handler.queries.DeleteTodoList(request.Context(), params.TodoListID)
+	if err != nil {
+		log.Printf("error deleting todo list: %v", err)
+		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to delete todo list")
+		return
+	}
+	RespondWithJSON(responseWriter, http.StatusOK, map[string]int64{
+		"user_id":      currentSession.Session.UserID,
+		"todo_list_id": todoListID,
+	})
+}
 
 func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, request *http.Request) {
 	type parameters struct {
@@ -41,7 +73,7 @@ func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, reque
 	})
 	if err != nil {
 		log.Printf("error updating todo list: %v", err)
-		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to complete process")
+		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to update todo list")
 		return
 	}
 	RespondWithJSON(responseWriter, http.StatusOK, TodoList{
