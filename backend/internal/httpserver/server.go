@@ -69,5 +69,6 @@ func New(database *sql.DB) (API, error) {
 	server.HandleFunc("POST /api/logout", apiHandler.logout)
 	// todo list api endpoint
 	server.HandleFunc("POST /api/todolists", apiHandler.createTodoList)
+	server.HandleFunc("PUT /api/todolists", apiHandler.renameTodoList)
 	return API{Handler: server}, nil
 }

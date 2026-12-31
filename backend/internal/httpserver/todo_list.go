@@ -13,6 +13,44 @@ func (handler *Handler) getTodoLists(responseWriter http.ResponseWriter, request
 func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, request *http.Request) {}
 
 func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, request *http.Request) {
+	type parameters struct {
+		Name       string `json:"name"`
+		Token      string `json:"token"`
+		TodoListID int64  `json:"todo_list_id"`
+	}
+	params := parameters{}
+	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
+		log.Printf("error decoding params: %v", err)
+		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
+		return
+	}
+	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	if err != nil {
+		log.Printf("error getting user session: %v", err)
+		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
+		return
+	}
+	if !found {
+		log.Println("user session is not found")
+		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
+		return
+	}
+	dbTodoList, err := handler.queries.UpdateTodoList(request.Context(), dbgen.UpdateTodoListParams{
+		Name: params.Name,
+		ID:   params.TodoListID,
+	})
+	if err != nil {
+		log.Printf("error updating todo list: %v", err)
+		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to complete process")
+		return
+	}
+	RespondWithJSON(responseWriter, http.StatusOK, TodoList{
+		ID:        dbTodoList.ID,
+		Name:      dbTodoList.Name,
+		UserID:    currentSession.Session.UserID,
+		CreatedAt: dbTodoList.CreatedAt,
+		UpdatedAt: dbTodoList.UpdatedAt,
+	})
 }
 
 func (handler *Handler) createTodoList(responseWriter http.ResponseWriter, request *http.Request) {
