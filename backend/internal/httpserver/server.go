@@ -72,5 +72,7 @@ func New(database *sql.DB) (API, error) {
 	server.HandleFunc("PUT /api/todolists", apiHandler.renameTodoList)
 	server.HandleFunc("DELETE /api/todolists", apiHandler.deleteTodoList)
 	server.HandleFunc("GET /api/todolists", apiHandler.getTodoLists)
+	// todo item api endpoint
+	server.HandleFunc("POST /api/todoitems", apiHandler.createTodoItem)
 	return API{Handler: server}, nil
 }
