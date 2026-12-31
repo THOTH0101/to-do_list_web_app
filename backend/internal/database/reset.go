@@ -28,6 +28,9 @@ func Reset(ctx context.Context, database *sql.DB) error {
 func clearSeedTables(ctx context.Context, queries *dbgen.Queries) error {
 	deleteOperations := []func(context.Context) error{
 		queries.DeleteUsers,
+		queries.DeleteSessions,
+		queries.DeleteTodoLists,
+		queries.DeleteTodoItems,
 	}
 	for _, deleteRows := range deleteOperations {
 		if err := deleteRows(ctx); err != nil {

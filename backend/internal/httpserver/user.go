@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/password"
+	"github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/session"
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
@@ -93,7 +94,7 @@ func (handler *Handler) createUser(responseWriter http.ResponseWriter, request *
 		return
 	}
 	dbUser, err := handler.queries.CreateUser(request.Context(), dbgen.CreateUserParams{
-		Email:        params.Email,
+		Email:        session.NormalizeEmail(params.Email),
 		Username:     params.Username,
 		PasswordHash: hashPassword,
 	})

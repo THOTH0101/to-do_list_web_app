@@ -17,12 +17,21 @@ type Session struct {
 	CreatedAt           string  `json:"created_at"`
 }
 
-type Todo struct {
+type TodoItem struct {
 	ID          int64     `json:"id"`
+	TodoListID  int64     `json:"todo_list_id"`
 	Description string    `json:"description"`
 	IsDone      int64     `json:"is_done"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+type TodoList struct {
+	ID        int64     `json:"id"`
+	UserID    int64     `json:"user_id"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type User struct {

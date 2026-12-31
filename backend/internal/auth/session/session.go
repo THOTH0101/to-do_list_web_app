@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
@@ -43,6 +44,10 @@ type Store struct {
 	queries *dbgen.Queries
 	now     func() time.Time
 	random  io.Reader
+}
+
+func NormalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
 }
 
 func NewStore(database *sql.DB) *Store {
