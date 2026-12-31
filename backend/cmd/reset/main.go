@@ -33,8 +33,8 @@ func run(ctx context.Context) error {
 	defer databaseConnection.Close()
 
 	if err := database.Reset(ctx, databaseConnection); err != nil {
-		return fmt.Errorf("seed database: %w", err)
+		return fmt.Errorf("reset database: %w", err)
 	}
-	fmt.Printf("Seeded %s\n", appConfig.DatabasePath)
+	fmt.Printf("Reset %s\n", appConfig.DatabasePath)
 	return nil
 }

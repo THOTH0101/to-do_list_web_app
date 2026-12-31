@@ -17,8 +17,17 @@ CREATE TABLE sessions (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE todos (
+CREATE TABLE todo_lists (
     id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE todo_items (
+    id INTEGER PRIMARY KEY,
+    todo_list_id INTEGER NOT NULL REFERENCES todo_lists (id) ON DELETE CASCADE,
     description TEXT NOT NULL,
     is_done INTEGER NOT NULL DEFAULT 0 CHECK (is_done IN (0, 1)),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -28,4 +37,5 @@ CREATE TABLE todos (
 -- +goose Down
 DROP TABLE users;
 DROP TABLE sessions;
-DROP TABLE todos;
+DROP TABLE todo_items;
+DROP TABLE todo_lists;
