@@ -49,5 +49,6 @@ func New(database *sql.DB) (API, error) {
 	// user api endpoint
 	server.HandleFunc("POST /api/users", apiHandler.createUser)
 	server.HandleFunc("POST /api/login", apiHandler.login)
+	server.HandleFunc("POST /api/logout", apiHandler.logout)
 	return API{Handler: server}, nil
 }

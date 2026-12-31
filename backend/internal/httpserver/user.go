@@ -9,6 +9,34 @@ import (
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
+func (handler *Handler) logout(responseWriter http.ResponseWriter, request *http.Request) {
+	type parameters struct {
+		Token string `json:"token"`
+	}
+	params := parameters{}
+	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
+		log.Printf("error decoding params: %v", err)
+		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
+		return
+	}
+	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	if err != nil {
+		log.Printf("error getting user session: %v", err)
+		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
+		return
+	}
+	if found {
+		if err := handler.session.RevokeSession(request.Context(), currentSession.Session.Token); err != nil {
+			log.Printf("error revoking session: %v", err)
+			RespondWithError(responseWriter, http.StatusInternalServerError, "unable to complete request")
+			return
+		}
+	}
+	RespondWithJSON(responseWriter, http.StatusOK, map[string]int64{
+		"UserID": currentSession.User.ID,
+	})
+}
+
 func (handler *Handler) login(responseWriter http.ResponseWriter, request *http.Request) {
 	type parameters struct {
 		Username string `json:"username"`
