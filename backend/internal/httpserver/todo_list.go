@@ -8,7 +8,39 @@ import (
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
-func (handler *Handler) getTodoLists(responseWriter http.ResponseWriter, request *http.Request) {}
+func (handler *Handler) getTodoLists(responseWriter http.ResponseWriter, request *http.Request) {
+	type parameters struct {
+		Token string `json:"token"`
+	}
+	params := parameters{}
+	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
+		log.Printf("error decoding params: %v", err)
+		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
+		return
+	}
+	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	if err != nil {
+		log.Printf("error getting user session: %v", err)
+		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
+		return
+	}
+	if !found {
+		log.Println("user session is not found")
+		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
+		return
+	}
+	dbTodoLists, err := handler.queries.GetTodoListsByUser(request.Context(), currentSession.Session.UserID)
+	if err != nil {
+		log.Printf("error getting todo lists: %v", err)
+		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to get todo lists")
+		return
+	}
+	todoLists := []TodoList{}
+	for _, todoList := range dbTodoLists {
+		todoLists = append(todoLists, TodoList(todoList))
+	}
+	RespondWithJSON(responseWriter, http.StatusFound, todoLists)
+}
 
 func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, request *http.Request) {
 	type parameters struct {

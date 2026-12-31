@@ -66,7 +66,7 @@ func (handler *Handler) login(responseWriter http.ResponseWriter, request *http.
 	session, err := handler.session.CreateSession(request.Context(), dbUser.ID)
 	if err != nil {
 		log.Printf("error creating session: %v", err)
-		RespondWithError(responseWriter, http.StatusInternalServerError, "couldn't login user")
+		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to login user")
 		return
 	}
 	RespondWithJSON(responseWriter, http.StatusOK, Session{
@@ -90,7 +90,7 @@ func (handler *Handler) createUser(responseWriter http.ResponseWriter, request *
 	hashPassword, err := password.Hash(params.Password)
 	if err != nil {
 		log.Printf("error hashing password: %v", err)
-		RespondWithError(responseWriter, http.StatusInternalServerError, "couldn't create user")
+		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to create user")
 		return
 	}
 	dbUser, err := handler.queries.CreateUser(request.Context(), dbgen.CreateUserParams{
@@ -100,7 +100,7 @@ func (handler *Handler) createUser(responseWriter http.ResponseWriter, request *
 	})
 	if err != nil {
 		log.Printf("error creating user: %v", err)
-		RespondWithError(responseWriter, http.StatusInternalServerError, "couldn't create user")
+		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to create user")
 		return
 	}
 	RespondWithJSON(responseWriter, http.StatusCreated, User{
