@@ -44,8 +44,8 @@ func (handler *Handler) getTodoLists(responseWriter http.ResponseWriter, request
 
 func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, request *http.Request) {
 	type parameters struct {
-		Token      string `json:"token"`
-		TodoListID int64  `json:"todo_list_id"`
+		Token string `json:"token"`
+		ID    int64  `json:"id"`
 	}
 	params := parameters{}
 	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
@@ -64,7 +64,7 @@ func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, reque
 		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
 		return
 	}
-	todoListID, err := handler.queries.DeleteTodoList(request.Context(), params.TodoListID)
+	todoListID, err := handler.queries.DeleteTodoList(request.Context(), params.ID)
 	if err != nil {
 		log.Printf("error deleting todo list: %v", err)
 		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to delete todo list")
@@ -78,9 +78,9 @@ func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, reque
 
 func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, request *http.Request) {
 	type parameters struct {
-		Name       string `json:"name"`
-		Token      string `json:"token"`
-		TodoListID int64  `json:"todo_list_id"`
+		Name  string `json:"name"`
+		Token string `json:"token"`
+		ID    int64  `json:"id"`
 	}
 	params := parameters{}
 	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
@@ -101,7 +101,7 @@ func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, reque
 	}
 	dbTodoList, err := handler.queries.UpdateTodoList(request.Context(), dbgen.UpdateTodoListParams{
 		Name: params.Name,
-		ID:   params.TodoListID,
+		ID:   params.ID,
 	})
 	if err != nil {
 		log.Printf("error updating todo list: %v", err)
