@@ -1,0 +1,1 @@
+export const prerendered = globalThis.__sveltekit_manifest_prerendered__ ?? [];

@@ -22,3 +22,10 @@ func StripANSI(str string) string {
 	}
 	return ansiRegex.ReplaceAllString(str, "")
 }
+
+func BoolToInt64(value bool) int64 {
+	if value {
+		return 1
+	}
+	return 0
+}
