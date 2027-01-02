@@ -3,6 +3,7 @@
   import Sidebar from '#lib/components/Sidebar.svelte';
   import ListCard from '#lib/components/ListCard.svelte';
   import ListDialog from '#lib/components/ListDialog.svelte';
+  import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
   import { user, lists as mockLists } from '#lib/mock/dashboard.js';
 
   // Visit /dashboard?empty to preview the empty state.
@@ -11,12 +12,18 @@
   let creating = $state(false);
   /** @type {{ id: number, name: string } | null} */
   let editing = $state(null);
+  /** @type {{ id: number, name: string, open: number } | null} */
+  let deleting = $state(null);
   let openTotal = $derived(lists.reduce((sum, list) => sum + list.open, 0));
   const firstName = user.name.split(' ')[0];
 
   /** @param {string} name */
   function renameList(name) {
     lists = lists.map((list) => (list.id === editing?.id ? { ...list, name } : list));
+  }
+
+  function deleteList() {
+    lists = lists.filter((list) => list.id !== deleting?.id);
   }
 
   /** @param {string} name */
@@ -49,7 +56,11 @@
     {#if lists.length}
       <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {#each lists as list (list.id)}
-          <ListCard {list} onrename={(selected) => (editing = selected)} />
+          <ListCard
+            {list}
+            onrename={(selected) => (editing = selected)}
+            ondelete={(selected) => (deleting = selected)}
+          />
         {/each}
       </div>
     {:else}
@@ -71,5 +82,15 @@
 
   {#if editing}
     <ListDialog initialName={editing.name} onsave={renameList} onclose={() => (editing = null)} />
+  {/if}
+
+  {#if deleting}
+    <ConfirmDialog
+      title={`Delete "${deleting.name}"?`}
+      message={`This will permanently remove the list and its tasks (${deleting.open} open). This cannot be undone.`}
+      confirmLabel="Delete list"
+      onconfirm={deleteList}
+      onclose={() => (deleting = null)}
+    />
   {/if}
 </div>
