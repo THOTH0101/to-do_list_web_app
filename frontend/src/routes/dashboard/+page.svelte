@@ -1,1 +1,51 @@
-<h1>dashboard page</h1>
+<script>
+  import { page } from '$app/state';
+  import Sidebar from '#lib/components/Sidebar.svelte';
+  import ListCard from '#lib/components/ListCard.svelte';
+  import { user, lists as mockLists } from '#lib/mock/dashboard.js';
+
+  // Visit /dashboard?empty to preview the empty state.
+  let lists = $derived(page.url.searchParams.has('empty') ? [] : mockLists);
+  let openTotal = $derived(lists.reduce((sum, list) => sum + list.open, 0));
+  const firstName = user.name.split(' ')[0];
+</script>
+
+<div class="flex min-h-screen flex-col bg-slate-50 text-slate-900 md:flex-row">
+  <Sidebar {user} {lists} />
+
+  <main class="flex-1 p-4 md:p-6">
+    <header class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold">
+          {lists.length ? `Welcome back, ${firstName}` : `Welcome to Kestrel, ${firstName}`}
+        </h1>
+        <p class="text-sm text-slate-500">
+          {lists.length
+            ? `You have ${openTotal} outstanding tasks across ${lists.length} lists.`
+            : 'Create a list to start organizing your personal tasks.'}
+        </p>
+      </div>
+      <button type="button" class="rounded-md bg-blue-800 px-4 py-2 text-sm font-semibold text-white">
+        + Create New List
+      </button>
+    </header>
+
+    {#if lists.length}
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {#each lists as list (list.id)}
+          <ListCard {list} />
+        {/each}
+      </div>
+    {:else}
+      <div class="mx-auto mt-24 max-w-sm rounded-lg border border-slate-200 bg-white p-6 text-center">
+        <h2 class="font-semibold">No task lists yet</h2>
+        <p class="mt-2 text-sm text-slate-500">
+          Group your tasks into focused lists, like groceries, home projects or reading, and track what still needs attention.
+        </p>
+        <button type="button" class="mt-4 rounded-md bg-blue-800 px-4 py-2 text-sm font-semibold text-white">
+          + Create your first list
+        </button>
+      </div>
+    {/if}
+  </main>
+</div>
