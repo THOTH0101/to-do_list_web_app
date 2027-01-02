@@ -1,4 +1,5 @@
 <script>
+  import Icon from '#lib/components/Icon.svelte';
   let { list } = $props();
   let summary = $derived(
     list.open === 0 && list.done > 0
@@ -9,7 +10,10 @@
 
 <article class="rounded-lg border border-slate-200 bg-white p-4">
   <div class="flex items-center justify-between gap-2">
-    <h2 class="truncate font-semibold">{list.name}</h2>
+    <h2 class="flex min-w-0 items-center gap-2 font-semibold">
+      <Icon name={list.open ? 'list' : 'done'} class={list.open ? 'size-4 text-blue-800' : 'size-4 text-emerald-700'} />
+      <span class="truncate">{list.name}</span>
+    </h2>
     <span class={['shrink-0 rounded-full px-2 py-0.5 text-xs', list.open ? 'bg-indigo-50 text-blue-800' : 'bg-emerald-200 text-emerald-900']}>
       {list.open} open
     </span>
@@ -17,7 +21,7 @@
   <p class="mt-2 border-b border-slate-200 pb-3 text-sm text-slate-500">{summary}</p>
   <div class="mt-3 flex items-center gap-4 text-sm">
     <button type="button" class="mr-auto font-semibold text-blue-800">Open list</button>
-    <button type="button" aria-label="Rename {list.name}">✎</button>
-    <button type="button" aria-label="Delete {list.name}">🗑</button>
+    <button type="button" aria-label="Rename {list.name}"><Icon name="pencil" /></button>
+    <button type="button" aria-label="Delete {list.name}"><Icon name="trash" /></button>
   </div>
 </article>
