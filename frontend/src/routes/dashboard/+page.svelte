@@ -2,12 +2,21 @@
   import { page } from '$app/state';
   import Sidebar from '#lib/components/Sidebar.svelte';
   import ListCard from '#lib/components/ListCard.svelte';
+  import ListDialog from '#lib/components/ListDialog.svelte';
   import { user, lists as mockLists } from '#lib/mock/dashboard.js';
 
   // Visit /dashboard?empty to preview the empty state.
-  let lists = $derived(page.url.searchParams.has('empty') ? [] : mockLists);
+  // Held in the browser only, so changes are lost on refresh.
+  let lists = $state(page.url.searchParams.has('empty') ? [] : [...mockLists]);
+  let creating = $state(false);
   let openTotal = $derived(lists.reduce((sum, list) => sum + list.open, 0));
   const firstName = user.name.split(' ')[0];
+
+  /** @param {string} name */
+  function createList(name) {
+    const id = Math.max(0, ...lists.map((list) => list.id)) + 1;
+    lists.push({ id, name, open: 0, done: 0 });
+  }
 </script>
 
 <div class="flex min-h-screen flex-col bg-slate-50 text-slate-900 md:flex-row">
@@ -17,7 +26,7 @@
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold">
-          {lists.length ? `Welcome back, ${firstName}` : `Welcome to Kestrel, ${firstName}`}
+          {lists.length ? `Welcome back, ${firstName}` : `Welcome to TaskFlow, ${firstName}`}
         </h1>
         <p class="text-sm text-slate-500">
           {lists.length
@@ -25,7 +34,7 @@
             : 'Create a list to start organizing your personal tasks.'}
         </p>
       </div>
-      <button type="button" class="rounded-md bg-blue-800 px-4 py-2 text-sm font-semibold text-white">
+      <button type="button" onclick={() => (creating = true)} class="rounded-md bg-blue-800 px-4 py-2 text-sm font-semibold text-white">
         + Create New List
       </button>
     </header>
@@ -42,10 +51,14 @@
         <p class="mt-2 text-sm text-slate-500">
           Group your tasks into focused lists, like groceries, home projects or reading, and track what still needs attention.
         </p>
-        <button type="button" class="mt-4 rounded-md bg-blue-800 px-4 py-2 text-sm font-semibold text-white">
+        <button type="button" onclick={() => (creating = true)} class="mt-4 rounded-md bg-blue-800 px-4 py-2 text-sm font-semibold text-white">
           + Create your first list
         </button>
       </div>
     {/if}
   </main>
+
+  {#if creating}
+    <ListDialog onsave={createList} onclose={() => (creating = false)} />
+  {/if}
 </div>

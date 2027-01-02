@@ -1,8 +1,9 @@
 <script>
   import Icon from '#lib/components/Icon.svelte';
   let { list } = $props();
+  let complete = $derived(list.open === 0 && list.done > 0);
   let summary = $derived(
-    list.open === 0 && list.done > 0
+    complete
       ? `All ${list.done} tasks completed`
       : `${list.done} completed ${list.done === 1 ? 'task' : 'tasks'}`
   );
@@ -11,10 +12,10 @@
 <article class="rounded-lg border border-slate-200 bg-white p-4">
   <div class="flex items-center justify-between gap-2">
     <h2 class="flex min-w-0 items-center gap-2 font-semibold">
-      <Icon name={list.open ? 'list' : 'done'} class={list.open ? 'size-4 text-blue-800' : 'size-4 text-emerald-700'} />
+      <Icon name={complete ? 'done' : 'list'} class={complete ? 'size-4 text-emerald-700' : 'size-4 text-blue-800'} />
       <span class="truncate">{list.name}</span>
     </h2>
-    <span class={['shrink-0 rounded-full px-2 py-0.5 text-xs', list.open ? 'bg-indigo-50 text-blue-800' : 'bg-emerald-200 text-emerald-900']}>
+    <span class={['shrink-0 rounded-full px-2 py-0.5 text-xs', complete ? 'bg-emerald-200 text-emerald-900' : 'bg-indigo-50 text-blue-800']}>
       {list.open} open
     </span>
   </div>

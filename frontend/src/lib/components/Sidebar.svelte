@@ -7,7 +7,7 @@
 
 <aside class="flex shrink-0 flex-col border-b border-slate-200 bg-white p-3 md:min-h-screen md:w-60 md:border-r md:border-b-0">
   <p class="flex items-center gap-2 px-2 py-2 text-lg font-bold">
-    <Icon name="logo" class="size-6 text-blue-800" />Kestrel
+    <Icon name="logo" class="size-6 text-blue-800" />TaskFlow
   </p>
   <div class="mt-2 hidden justify-between rounded-md bg-indigo-50 px-3 py-2 text-sm font-semibold text-blue-800 md:flex">
     <span class="flex items-center gap-2"><Icon name="grid" />All Lists</span><span>{lists.length}</span>
