@@ -1,4 +1,4 @@
-package session
+package sessions
 
 import (
 	"context"
@@ -9,12 +9,17 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
-const defaultSessionTTL = 30 * 24 * time.Hour
+const (
+	defaultSessionTTL = 30 * 24 * time.Hour
+	CookieName        = "session_id"
+)
 
 type User struct {
 	ID           int64
@@ -45,6 +50,10 @@ type Store struct {
 	random  io.Reader
 }
 
+func NormalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
 func NewStore(database *sql.DB) *Store {
 	return &Store{queries: dbgen.New(database), now: time.Now, random: rand.Reader}
 }
@@ -56,6 +65,30 @@ func HashSessionToken(token string) string {
 
 func formatTimestamp(timestamp time.Time) string {
 	return timestamp.UTC().Format("2006-01-02T15:04:05.000Z")
+}
+
+func SetCookie(responseWriter http.ResponseWriter, session Session) {
+	http.SetCookie(responseWriter, &http.Cookie{
+		Name:     CookieName,
+		Value:    session.Token,
+		Path:     "/",
+		Expires:  session.ExpiresAt,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+	})
+}
+
+func ClearCookie(responseWriter http.ResponseWriter) {
+	http.SetCookie(responseWriter, &http.Cookie{
+		Name:     CookieName,
+		Path:     "/",
+		Expires:  time.Unix(0, 0),
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+	})
 }
 
 func (store *Store) FindUserByID(ctx context.Context, userID int64) (User, bool, error) {
@@ -74,6 +107,14 @@ func (store *Store) FindUserByID(ctx context.Context, userID int64) (User, bool,
 		CreatedAt:    row.CreatedAt,
 		UpdatedAt:    row.UpdatedAt,
 	}, true, nil
+}
+
+func Current(request *http.Request, store *Store) (CurrentSession, bool, error) {
+	cookie, err := request.Cookie(CookieName)
+	if err != nil {
+		return CurrentSession{}, false, nil
+	}
+	return store.CurrentSession(request.Context(), cookie.Value)
 }
 
 func (store *Store) CreateSession(ctx context.Context, userID int64) (Session, error) {
