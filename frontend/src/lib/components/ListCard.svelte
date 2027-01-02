@@ -1,6 +1,8 @@
 <script>
   import Icon from '#lib/components/Icon.svelte';
-  let { list } = $props();
+  /** @typedef {{ id: number, name: string, open: number, done: number }} List */
+  /** @type {{ list: List, onrename: (list: List) => void }} */
+  let { list, onrename } = $props();
   let complete = $derived(list.open === 0 && list.done > 0);
   let summary = $derived(
     complete
@@ -22,7 +24,7 @@
   <p class="mt-2 border-b border-slate-200 pb-3 text-sm text-slate-500">{summary}</p>
   <div class="mt-3 flex items-center gap-4 text-sm">
     <button type="button" class="mr-auto font-semibold text-blue-800">Open list</button>
-    <button type="button" aria-label="Rename {list.name}"><Icon name="pencil" /></button>
+    <button type="button" aria-label="Rename {list.name}" onclick={() => onrename(list)}><Icon name="pencil" /></button>
     <button type="button" aria-label="Delete {list.name}"><Icon name="trash" /></button>
   </div>
 </article>

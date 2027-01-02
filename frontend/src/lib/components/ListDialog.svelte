@@ -1,7 +1,10 @@
 <script>
-  /** @type {{ onsave: (name: string) => void, onclose: () => void }} */
-  let { onsave, onclose } = $props();
-  let name = $state('');
+  /** @type {{ initialName?: string, onsave: (name: string) => void, onclose: () => void }} */
+  let { initialName = '', onsave, onclose } = $props();
+  // svelte-ignore state_referenced_locally
+  let name = $state(initialName);
+  // svelte-ignore state_referenced_locally
+  const renaming = initialName !== '';
   let error = $state('');
 
   /** @param {SubmitEvent} event */
@@ -23,8 +26,10 @@
   {onclose}
   {@attach (dialog) => dialog.showModal()}
 >
-  <h2 id="list-dialog-title" class="font-semibold">Create new list</h2>
-  <p class="text-sm text-slate-500">Give your task list a clear, memorable name.</p>
+  <h2 id="list-dialog-title" class="font-semibold">{renaming ? 'Rename list' : 'Create new list'}</h2>
+  <p class="text-sm text-slate-500">
+    {renaming ? 'Update the title shown in your sidebar and dashboard.' : 'Give your task list a clear, memorable name.'}
+  </p>
   <form onsubmit={submit} novalidate>
     <label class="mt-4 block text-sm">
       List name
@@ -35,7 +40,7 @@
     {/if}
     <div class="mt-5 flex justify-end gap-2 text-sm font-semibold">
       <button type="button" class="rounded-md border border-slate-300 px-4 py-2" onclick={onclose}>Cancel</button>
-      <button type="submit" class="rounded-md bg-blue-800 px-4 py-2 text-white">Create list</button>
+      <button type="submit" class="rounded-md bg-blue-800 px-4 py-2 text-white">{renaming ? 'Save changes' : 'Create list'}</button>
     </div>
   </form>
 </dialog>

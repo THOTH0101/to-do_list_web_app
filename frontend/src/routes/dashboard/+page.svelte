@@ -9,8 +9,15 @@
   // Held in the browser only, so changes are lost on refresh.
   let lists = $state(page.url.searchParams.has('empty') ? [] : [...mockLists]);
   let creating = $state(false);
+  /** @type {{ id: number, name: string } | null} */
+  let editing = $state(null);
   let openTotal = $derived(lists.reduce((sum, list) => sum + list.open, 0));
   const firstName = user.name.split(' ')[0];
+
+  /** @param {string} name */
+  function renameList(name) {
+    lists = lists.map((list) => (list.id === editing?.id ? { ...list, name } : list));
+  }
 
   /** @param {string} name */
   function createList(name) {
@@ -42,7 +49,7 @@
     {#if lists.length}
       <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {#each lists as list (list.id)}
-          <ListCard {list} />
+          <ListCard {list} onrename={(selected) => (editing = selected)} />
         {/each}
       </div>
     {:else}
@@ -60,5 +67,9 @@
 
   {#if creating}
     <ListDialog onsave={createList} onclose={() => (creating = false)} />
+  {/if}
+
+  {#if editing}
+    <ListDialog initialName={editing.name} onsave={renameList} onclose={() => (editing = null)} />
   {/if}
 </div>
