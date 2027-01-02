@@ -4,21 +4,14 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strconv"
 
+	sessions "github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/session"
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
 func (handler *Handler) getTodoLists(responseWriter http.ResponseWriter, request *http.Request) {
-	type parameters struct {
-		Token string `json:"token"`
-	}
-	params := parameters{}
-	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
-		log.Printf("error decoding params: %v", err)
-		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
-		return
-	}
-	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	currentSession, found, err := sessions.Current(request, handler.session)
 	if err != nil {
 		log.Printf("error getting user session: %v", err)
 		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
@@ -43,17 +36,13 @@ func (handler *Handler) getTodoLists(responseWriter http.ResponseWriter, request
 }
 
 func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, request *http.Request) {
-	type parameters struct {
-		Token      string `json:"token"`
-		TodoListID int64  `json:"todo_list_id"`
-	}
-	params := parameters{}
-	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
-		log.Printf("error decoding params: %v", err)
+	todoListID, err := strconv.Atoi(request.PathValue("id"))
+	if err != nil {
+		log.Printf("error parsing id: %v", err)
 		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
 		return
 	}
-	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	currentSession, found, err := sessions.Current(request, handler.session)
 	if err != nil {
 		log.Printf("error getting user session: %v", err)
 		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
@@ -64,7 +53,7 @@ func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, reque
 		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
 		return
 	}
-	todoListID, err := handler.queries.DeleteTodoList(request.Context(), params.TodoListID)
+	dbTodoListID, err := handler.queries.DeleteTodoList(request.Context(), int64(todoListID))
 	if err != nil {
 		log.Printf("error deleting todo list: %v", err)
 		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to delete todo list")
@@ -72,15 +61,19 @@ func (handler *Handler) deleteTodoList(responseWriter http.ResponseWriter, reque
 	}
 	RespondWithJSON(responseWriter, http.StatusOK, map[string]int64{
 		"user_id":      currentSession.Session.UserID,
-		"todo_list_id": todoListID,
+		"todo_list_id": dbTodoListID,
 	})
 }
 
 func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, request *http.Request) {
+	todoListID, err := strconv.Atoi(request.PathValue("id"))
+	if err != nil {
+		log.Printf("error parsing id: %v", err)
+		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
+		return
+	}
 	type parameters struct {
-		Name       string `json:"name"`
-		Token      string `json:"token"`
-		TodoListID int64  `json:"todo_list_id"`
+		Name string `json:"name"`
 	}
 	params := parameters{}
 	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
@@ -88,7 +81,7 @@ func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, reque
 		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
 		return
 	}
-	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	currentSession, found, err := sessions.Current(request, handler.session)
 	if err != nil {
 		log.Printf("error getting user session: %v", err)
 		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
@@ -101,7 +94,7 @@ func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, reque
 	}
 	dbTodoList, err := handler.queries.UpdateTodoList(request.Context(), dbgen.UpdateTodoListParams{
 		Name: params.Name,
-		ID:   params.TodoListID,
+		ID:   int64(todoListID),
 	})
 	if err != nil {
 		log.Printf("error updating todo list: %v", err)
@@ -119,8 +112,7 @@ func (handler *Handler) renameTodoList(responseWriter http.ResponseWriter, reque
 
 func (handler *Handler) createTodoList(responseWriter http.ResponseWriter, request *http.Request) {
 	type parameters struct {
-		Name  string `json:"name"`
-		Token string `json:"token"`
+		Name string `json:"name"`
 	}
 	params := parameters{}
 	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
@@ -128,7 +120,7 @@ func (handler *Handler) createTodoList(responseWriter http.ResponseWriter, reque
 		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
 		return
 	}
-	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	currentSession, found, err := sessions.Current(request, handler.session)
 	if err != nil {
 		log.Printf("error getting user session: %v", err)
 		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")

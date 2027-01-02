@@ -1,0 +1,8 @@
+{
+	"/dashboard": [],
+	"/signup": [],
+	"/login": [],
+	"/": [
+		"src/routes/+page.js"
+	]
+}

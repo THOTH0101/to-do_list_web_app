@@ -6,21 +6,12 @@ import (
 	"net/http"
 
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/password"
-	"github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/session"
+	sessions "github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/session"
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
 func (handler *Handler) logout(responseWriter http.ResponseWriter, request *http.Request) {
-	type parameters struct {
-		Token string `json:"token"`
-	}
-	params := parameters{}
-	if err := json.NewDecoder(request.Body).Decode(&params); err != nil {
-		log.Printf("error decoding params: %v", err)
-		RespondWithError(responseWriter, http.StatusBadRequest, "invalid request payload")
-		return
-	}
-	currentSession, found, err := handler.session.CurrentSession(request.Context(), params.Token)
+	currentSession, found, err := sessions.Current(request, handler.session)
 	if err != nil {
 		log.Printf("error getting user session: %v", err)
 		RespondWithError(responseWriter, http.StatusUnauthorized, "unable to process request")
@@ -69,10 +60,8 @@ func (handler *Handler) login(responseWriter http.ResponseWriter, request *http.
 		RespondWithError(responseWriter, http.StatusInternalServerError, "unable to login user")
 		return
 	}
-	RespondWithJSON(responseWriter, http.StatusOK, Session{
-		Token:     session.Token,
-		ExpiresAt: session.ExpiresAt,
-	})
+	sessions.SetCookie(responseWriter, session)
+	RespondWithJSON(responseWriter, http.StatusOK, dbUser.ID)
 }
 
 func (handler *Handler) createUser(responseWriter http.ResponseWriter, request *http.Request) {
@@ -94,7 +83,7 @@ func (handler *Handler) createUser(responseWriter http.ResponseWriter, request *
 		return
 	}
 	dbUser, err := handler.queries.CreateUser(request.Context(), dbgen.CreateUserParams{
-		Email:        session.NormalizeEmail(params.Email),
+		Email:        sessions.NormalizeEmail(params.Email),
 		Username:     params.Username,
 		PasswordHash: hashPassword,
 	})

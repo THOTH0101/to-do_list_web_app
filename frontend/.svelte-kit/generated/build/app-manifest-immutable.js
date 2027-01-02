@@ -1,0 +1,1 @@
+export const immutable = globalThis.__sveltekit_manifest_immutable__ ?? [];

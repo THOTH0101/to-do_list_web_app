@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/session"
+	sessions "github.com/THOTH0101/to-do_list_web_app/backend/internal/auth/session"
 	"github.com/THOTH0101/to-do_list_web_app/backend/internal/database/dbgen"
 )
 
@@ -53,12 +53,12 @@ type API struct {
 
 type Handler struct {
 	queries *dbgen.Queries
-	session *session.Store
+	session *sessions.Store
 }
 
 func New(database *sql.DB) (API, error) {
 	server := http.NewServeMux()
-	apiHandler := Handler{dbgen.New(database), session.NewStore(database)}
+	apiHandler := Handler{dbgen.New(database), sessions.NewStore(database)}
 	// server health api endpoint
 	server.HandleFunc("GET /api/health", func(responseWriter http.ResponseWriter, _ *http.Request) {
 		RespondWithJSON(responseWriter, http.StatusOK, map[string]any{"ok": true, "api": "to-do"})
@@ -69,10 +69,12 @@ func New(database *sql.DB) (API, error) {
 	server.HandleFunc("POST /api/logout", apiHandler.logout)
 	// todo list api endpoint
 	server.HandleFunc("POST /api/todolists", apiHandler.createTodoList)
-	server.HandleFunc("PUT /api/todolists", apiHandler.renameTodoList)
-	server.HandleFunc("DELETE /api/todolists", apiHandler.deleteTodoList)
+	server.HandleFunc("PUT /api/todolists/{id}", apiHandler.renameTodoList)
+	server.HandleFunc("DELETE /api/todolists/{id}", apiHandler.deleteTodoList)
 	server.HandleFunc("GET /api/todolists", apiHandler.getTodoLists)
 	// todo item api endpoint
-	server.HandleFunc("POST /api/todoitems", apiHandler.createTodoItem)
+	server.HandleFunc("POST /api/todoitems/{todoListID}", apiHandler.createTodoItem)
+	server.HandleFunc("PATCH /api/todoitems/{id}/description", apiHandler.editTodoItem)
+	server.HandleFunc("PATCH /api/todoitems/{id}/is-done", apiHandler.markTodoItem)
 	return API{Handler: server}, nil
 }
